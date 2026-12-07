@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>冬日来信 · 3D 手势圣诞树</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body data-stage="envelope">
+  <canvas id="sceneCanvas" aria-label="冬夜飘雪与3D粒子圣诞树画布"></canvas>
+
+  <!-- 第一幕：火漆信封 -->
+  <main id="stageEnvelope" class="stage stage--envelope is-active" aria-label="待拆开的冬日来信">
+    <div class="envelope-wrap">
+      <p class="stage-kicker">一封寄往冬夜的来信</p>
+      <div id="envelopeBox" class="envelope" role="region" aria-label="火漆信封">
+        <div class="envelope-back"></div>
+        <div class="envelope-letter-peek">
+          <span>Merry Christmas</span>
+        </div>
+        <div class="envelope-front">
+          <div class="envelope-stamp" aria-hidden="true">DEC · 25</div>
+          <div class="envelope-address">
+            <span class="envelope-to-label">To</span>
+            <span id="envRecipient" class="envelope-to-name">想一起过圣诞的你</span>
+          </div>
+          <div class="envelope-postmark" aria-hidden="true">WINTER POST</div>
+        </div>
+        <div class="envelope-flap"></div>
+        <button
+          type="button"
+          id="waxSealBtn"
+          class="wax-seal"
+          aria-label="拆开火漆信封"
+        >
+          <span class="wax-seal-ring"></span>
+          <span class="wax-seal-star" aria-hidden="true">❄</span>
+        </button>
+      </div>
+      <p class="envelope-hint">轻触火漆印章，拆开这封冬日来信</p>
+      <button type="button" id="envCustomizeBtn" class="ghost-link">
+        先亲手改写信件与照片
+      </button>
+    </div>
+  </main>
+
+  <!-- 第二幕：展开贺卡 -->
+  <section id="stageLetter" class="stage stage--letter" aria-label="冬日贺卡" hidden>
+    <article id="letterCard" class="letter-card">
+      <header class="letter-head">
+        <span class="letter-date">DEC · 25 · WINTER</span>
+        <span class="letter-badge">冬日来信</span>
+      </header>
+      <p class="letter-salutation">
+        亲爱的 <span id="letterTo">想一起过圣诞的你</span>：
+      </p>
+      <div id="letterBody" class="letter-body"></div>
+      <p class="letter-signoff">
+        —— <span id="letterFrom">一直想陪你过冬的人</span>
+      </p>
+      <footer class="letter-actions">
+        <button type="button" id="openTreeBtn" class="btn-primary">
+          点亮圣诞树
+        </button>
+        <button type="button" id="letterCustomizeBtn" class="btn-secondary">
+          亲手修改
+        </button>
+        <button type="button" id="backEnvelopeBtn" class="btn-subtle">
+          收起信封
+        </button>
+      </footer>
+    </article>
+  </section>
+
+  <!-- 第三幕：3D 圣诞树与手势互动 -->
+  <section id="stageTree" class="stage stage--tree" aria-label="3D 圣诞树互动舞台" hidden>
+    <header class="tree-topbar ui-chrome">
+      <div class="tree-title-group">
+        <span class="tree-title-tag">冬日来信</span>
+        <span id="treeOwnerTitle" class="tree-owner">致 想一起过圣诞的你</span>
+      </div>
+      <div class="tree-top-actions">
+        <button type="button" id="rereadLetterBtn" class="chip-btn">重读来信</button>
+        <button type="button" id="treeCustomizeBtn" class="chip-btn">自定义</button>
+        <button type="button" id="toggleHudBtn" class="chip-btn" aria-pressed="false">隐藏界面</button>
+      </div>
+    </header>
+
+    <!-- 仅在隐藏界面时显示的小还原按钮 -->
+    <button type="button" id="restoreHudBtn" class="restore-hud-btn" hidden>
+      显示控制栏
+    </button>
+
+    <!-- 状态提示胶囊 -->
+    <div id="statusPill" class="status-pill ui-chrome" role="status" aria-live="polite">
+      正在点亮圣诞树…
+    </div>
+
+    <!-- 捏合/点击放大照片时的信息栏 -->
+    <div id="photoFocusBar" class="photo-focus-bar" hidden>
+      <span id="photoFocusCaption" class="photo-focus-caption"></span>
+      <div class="photo-focus-actions">
+        <button type="button" id="prevPhotoBtn" class="chip-btn">上一张</button>
+        <button type="button" id="nextPhotoBtn" class="chip-btn">下一张</button>
+        <button type="button" id="closePhotoBtn" class="chip-btn chip-btn--accent">返回树旁</button>
+      </div>
+    </div>
+
+    <!-- 摄像头手势预览小窗 -->
+    <aside id="cameraPip" class="camera-pip ui-chrome" hidden>
+      <video id="gestureVideo" playsinline muted></video>
+      <canvas id="gestureOverlay" width="180" height="135"></canvas>
+      <div class="camera-pip-footer">
+        <span id="gestureReadout">等待手势…</span>
+        <button type="button" id="stopCameraBtn" class="pip-close" aria-label="关闭摄像头">关闭</button>
+      </div>
+    </aside>
+
+    <!-- 底部交互控制坞 -->
+    <footer class="tree-dock ui-chrome">
+      <div class="dock-row">
+        <button type="button" id="modeTreeBtn" class="dock-btn is-active" title="快捷键 T">
+          <span aria-hidden="true">✊</span> 聚成圣诞树
+        </button>
+        <button type="button" id="modeNebulaBtn" class="dock-btn" title="快捷键 S">
+          <span aria-hidden="true">🖐</span> 星云散开
+        </button>
+        <button type="button" id="pinchPhotoBtn" class="dock-btn" title="快捷键 P">
+          <span aria-hidden="true">🤏</span> 放大照片
+        </button>
+        <button type="button" id="gestureToggleBtn" class="dock-btn" aria-pressed="false">
+          <span aria-hidden="true">📷</span> 摄像头手势
+        </button>
+        <button type="button" id="musicToggleBtn" class="dock-btn" aria-pressed="false">
+          <span aria-hidden="true">🎵</span> 八音盒
+        </button>
+        <button type="button" id="shareLinkBtn" class="dock-btn dock-btn--gold">
+          <span aria-hidden="true">✉</span> 生成分享链接
+        </button>
+      </div>
+      <p class="dock-tip">
+        拖拽旋转视角 · 滚轮缩放 · 点击挂在树上的照片即可放大 · 支持摄像头握拳聚树 / 张掌散开 / 捏合赏照
+      </p>
+    </footer>
+  </section>
+
+  <!-- 轻提示 Toast -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite" hidden></div>
+
+  <!-- 原生模态自定义弹窗（遵循 Modern Web Guidance） -->
+  <dialog id="customizeDialog" closedby="any" aria-labelledby="customizeTitle">
+    <form method="dialog" class="dialog-shell" id="customizeForm">
+      <header class="dialog-header">
+        <h1 id="customizeTitle">亲手定制这封冬日来信</h1>
+        <button type="button" id="closeDialogBtn" class="dialog-close" aria-label="关闭定制窗口">✕</button>
+      </header>
+
+      <div class="dialog-body">
+        <div class="field-group">
+          <label for="inputTo">收信人称呼</label>
+          <input id="inputTo" type="text" maxlength="24" placeholder="例如：小满、阿泽、最好的朋友" />
+        </div>
+
+        <div class="field-group">
+          <label for="inputMessage">信件正文</label>
+          <textarea id="inputMessage" rows="4" maxlength="320" placeholder="写下你想对 TA 说的话…"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="inputFrom">落款署名</label>
+          <input id="inputFrom" type="text" maxlength="24" placeholder="例如：你的老朋友" />
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">圣诞树配色</span>
+          <div id="themePicker" class="theme-picker" role="group" aria-label="选择圣诞树配色">
+            <button type="button" class="theme-swatch is-selected" data-theme="emerald">
+              <i style="background: linear-gradient(135deg, #10b981, #f8d57e);"></i> 经典松绿
+            </button>
+            <button type="button" class="theme-swatch" data-theme="champagne">
+              <i style="background: linear-gradient(135deg, #f8d57e, #60a5fa);"></i> 香槟金夜
+            </button>
+            <button type="button" class="theme-swatch" data-theme="frost">
+              <i style="background: linear-gradient(135deg, #38bdf8, #e0f2fe);"></i> 冰晶星蓝
+            </button>
+            <button type="button" class="theme-swatch" data-theme="berry">
+              <i style="background: linear-gradient(135deg, #e11d48, #fcd34d);"></i> 圣诞莓红
+            </button>
+            <button type="button" class="theme-swatch" data-theme="rose">
+              <i style="background: linear-gradient(135deg, #f9a8d4, #fde68a);"></i> 樱雾玫瑰
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">冬夜飘雪</span>
+          <div id="snowPicker" class="snow-picker" role="group" aria-label="选择飘雪强度">
+            <button type="button" class="snow-btn" data-snow="0">无雪</button>
+            <button type="button" class="snow-btn" data-snow="1">微雪</button>
+            <button type="button" class="snow-btn is-selected" data-snow="2">浪漫飘雪</button>
+            <button type="button" class="snow-btn" data-snow="3">大雪纷飞</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="photo-label-row">
+            <span class="field-label">树上的记忆照片</span>
+            <button type="button" id="resetPhotosBtn" class="text-btn">恢复默认明信片</button>
+          </div>
+          <label class="upload-dropzone" for="photoUpload">
+            <span>+ 点击上传你自己的照片（支持多选，立刻挂上圣诞树）</span>
+            <input id="photoUpload" type="file" accept="image/*" multiple hidden />
+          </label>
+          <div id="photoPreviewStrip" class="photo-preview-strip"></div>
+          <p class="field-note">照片仅保存在当前浏览器本地用于展示；文字、树色与飘雪会自动编码进分享链接。</p>
+        </div>
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" id="replayFromEnvelopeBtn" class="btn-secondary">从拆信封重新预览</button>
+        <button type="button" id="applyAndShareBtn" class="btn-primary">保存并复制分享链接</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
