@@ -3,7 +3,7 @@
 一个融合「拆开火漆信封 → 阅读冬日贺卡 → 圣诞树从零粒子展开 → 3D 手势交互相册」的纯前端静态网页礼物。无需后端服务，支持自定义文字、照片、树色、飘雪与八音盒旋律，并可直接生成专属分享链接。
 
 - **在线体验（GitHub Pages）**：https://cyhhuan.github.io/dear-winter-letter/
-- **Bilibili Toy 互动版**：已提交审核（Toy ID: `63515226285056`，审核通过后可在 B 站搜索/通过 `mylist` 获取正式公开链接）
+- **Bilibili Toy 互动版**：https://www.bilibili.com/toy/dear-winter-letter/index.html
 - **开源仓库**：https://github.com/CYHHUAN/dear-winter-letter
 
 ---
